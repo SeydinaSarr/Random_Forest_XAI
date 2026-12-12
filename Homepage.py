@@ -1,21 +1,22 @@
 import streamlit as st
+from styling import tr
 
-st.title("Welcome to the random forest explainability prototype")
+st.title(tr("welcome"))
 
-st.write("Click the buttons below to get started, we recommend to first look at how it works!")
+st.write(tr("get_started"))
 
 
 left, right = st.columns(2)
 with left:
     with st.container():
-        if st.button("How a random forest works"):
+        if st.button(tr("how_works")):
             st.switch_page("How_it_works.py")
 
-        st.caption("Walkthrough and experiment on an existing model. Interpret the data as the model does to understand how it thinks.")
+        st.caption(tr("walkthrough"))
 
 with right:
     with st.container():
-        if st.button("Create your own random forest"):
+        if st.button(tr("create_model")):
             st.switch_page("Data_Loading.py")
 
-        st.caption("Upload your own data or chose from a selection then create, train and evaluate your own model.")
+        st.caption(tr("create_model_caption"))

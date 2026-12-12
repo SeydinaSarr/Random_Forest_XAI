@@ -9,6 +9,7 @@ from sklearn import tree
 import matplotlib.pyplot as plt
 
 from Prediction import random_features
+from styling import tr
 
 @dataclass
 class ModelWalkthrough:
@@ -101,7 +102,8 @@ if ("walkthrough" in st.session_state):
     currentwalkthrough = st.session_state.walkthrough
     # Sidebar
     with st.sidebar:
-        currentwalkthrough.tree_idx = st.slider("There are many trees in a random forest. Use the slider below to change the tree you are currently traversing", max_value=len(currentwalkthrough.clf.estimators_), min_value=1, step=1, on_change=currentwalkthrough.reset) - 1
+        label = "There are many trees..." if tr("label") == "Label" else "Il existe plusieurs arbres..."
+        currentwalkthrough.tree_idx = st.slider(label, max_value=len(currentwalkthrough.clf.estimators_), min_value=1, step=1, on_change=currentwalkthrough.reset) - 1
         
 
     # Main body
@@ -110,16 +112,19 @@ if ("walkthrough" in st.session_state):
         st.button("pickle clf", on_click=st.session_state.walkthrough.pickle_clf)
         st.button("Reinstantiate", on_click=create_walkthrough_instance_in_state)
 
-    st.caption("The dataset used to train this model")
+    st.caption("The dataset used to train this model" if tr("label") == "Label" else "Jeu de données utilisé pour entraîner ce modèle")
     data_view()
 
-    tree_tab, forest_tab = st.tabs(["Tree prediction and training", "Forest voting and prediction"])
+    tree_tab, forest_tab = st.tabs(
+        ["Tree prediction and training" if tr("label") == "Label" else "Prédiction et entraînement de l'arbre",
+         "Forest voting and prediction" if tr("label") == "Label" else "Vote et prédiction de la forêt"]
+    )
 
     with tree_tab:
-        st.write("The many decision trees in our model \"think\" by asking a series of questions about the person before predicting a gender. Answer questions below to see how the model traverses its tree and classifies a person.")
-        show_tree = st.toggle("Show this trees internal question chain")
+        st.write("The many decision trees in our model \"think\" by asking a series of questions about the person before predicting a gender. Answer questions below to see how the model traverses its tree and classifies a person." if tr("label") == "Label" else "Les nombreux arbres de décision du modèle \"réfléchissent\" en posant une série de questions sur une personne avant de prédire son genre. Répondez aux questions ci-dessous pour suivre le chemin dans l'arbre.")
+        show_tree = st.toggle("Show this tree's internal question chain" if tr("label") == "Label" else "Afficher la chaîne de questions interne de cet arbre")
         if show_tree:
-            st.caption("Cards without a comparison are at the end of a question chain. This is where the model stores the prediction it will make after the sequence of questions.")
+            st.caption("Cards without a comparison are at the end of a question chain." if tr("label") == "Label" else "Les cartes sans comparaison se trouvent à la fin d'une chaîne de questions.")
             dt = currentwalkthrough.clf.estimators_[currentwalkthrough.tree_idx]
             tree.plot_tree(dt)
 
@@ -137,27 +142,31 @@ if ("walkthrough" in st.session_state):
         question = f"Is their {name} less than or equal to {th}cm?"
         if th:
             # Questions being asked
-            st.caption("Answering questions.")
+            st.caption("Answering questions." if tr("label") == "Label" else "Répondre aux questions.")
             st.write(question)  
             left, right = st.columns(2)
-            left.button("Yes", on_click=st.session_state.walkthrough.answerCondition, args=(True,))
-            right.button("No", on_click=st.session_state.walkthrough.answerCondition, args=(False,))
+            left.button("Yes" if tr("label") == "Label" else "Oui", on_click=st.session_state.walkthrough.answerCondition, args=(True,))
+            right.button("No" if tr("label") == "Label" else "Non", on_click=st.session_state.walkthrough.answerCondition, args=(False,))
         else:
             # Prediction displayed
-            st.caption("Predictive node reached.")
+            st.caption("Predictive node reached." if tr("label") == "Label" else "Nœud prédictif atteint.")
             prediction = ["male", "female"][prediction-1]
-            st.write(f"A person with these attributes is predicted to be {prediction} by the tree. This is because {prediction} is the most common gender among those with these answers.")
+            if tr("label") == "Label":
+                st.write(f"A person with these attributes is predicted to be {prediction} by the tree. This is because {prediction} is the most common gender among those with these answers.")
+            else:
+                fr_prediction = "homme" if prediction == "male" else "femme"
+                st.write(f"Une personne ayant ces caractéristiques est prédite comme étant {fr_prediction} par l'arbre.")
 
             # Show which had these answers in training
-            show_answers = st.toggle("Show the training data which contributed to this prediction")
+            show_answers = st.toggle("Show the training data which contributed to this prediction" if tr("label") == "Label" else "Afficher les données d'entraînement ayant contribué à cette prédiction")
             if show_answers:
                 st.dataframe(st.session_state.walkthrough.get_points_in_leaf())
-                st.caption(f"Notice that the majority with these answers are {prediction}.")
+                st.caption(f"Notice that the majority with these answers are {prediction}." if tr("label") == "Label" else f"Remarque : la majorité des personnes ayant ces réponses sont {('hommes' if prediction == 'male' else 'femmes')}.")
 
-            st.button("Reset question to start", on_click=currentwalkthrough.reset)
+            st.button("Reset question to start" if tr("label") == "Label" else "Recommencer les questions", on_click=currentwalkthrough.reset)
 
     with forest_tab:
-        st.write("Many of the trees are used together to make a forest. The individual trees contribute to its prediction. Input data below to see the predictions made by the individual trees in the random forest.")
+        st.write("Many trees are used together to make a forest. The individual trees contribute to its prediction. Enter values below to see the predictions made by each tree." if tr("label") == "Label" else "Plusieurs arbres sont réunis pour former une forêt. Chaque arbre contribue à sa prédiction. Saisissez des valeurs ci-dessous pour voir les prédictions de chaque arbre.")
         def on_update():
             # Make prediction for each tree
             predictions = []
@@ -174,7 +183,7 @@ if ("walkthrough" in st.session_state):
         height_col, hand_length_col, foot_length_col = st.columns(3)
         # note: uses min and max from mw.csv
         # nice choice i was too lazy to do this
-        gen_random = st.button("Choose random values")
+        gen_random = st.button("Choose random values" if tr("label") == "Label" else "Choisir des valeurs aléatoires")
         height, hand_length, foot_length = 1750, 200, 250
         if gen_random:
             height = int(random_features._generate_within_range(1485.3, 1888.7,True))
@@ -183,18 +192,18 @@ if ("walkthrough" in st.session_state):
 
         
         with height_col:
-            height = st.number_input("Height", min_value=0, step=250, value=height)
+            height = st.number_input("Height" if tr("label") == "Label" else "Taille", min_value=0, step=250, value=height)
         with hand_length_col:
-            hand_length = st.number_input("Hand length", step=50, min_value=0, value=hand_length)
+            hand_length = st.number_input("Hand length" if tr("label") == "Label" else "Longueur de la main", step=50, min_value=0, value=hand_length)
         with foot_length_col:
-            foot_length = st.number_input("Foot length", step=50, min_value=0, value=foot_length)
+            foot_length = st.number_input("Foot length" if tr("label") == "Label" else "Longueur du pied", step=50, min_value=0, value=foot_length)
 
         on_update()
 
         if "predictions_walkthrough_dataframe" in st.session_state:
-            st.subheader("Model prediction")
+            st.subheader("Model prediction" if tr("label") == "Label" else "Prédiction du modèle")
             st.table(st.session_state.predictions_walkthrough_dataframe)
-            st.caption("The majority prediction is the one made by the forest.")
+            st.caption("The majority prediction is the one made by the forest." if tr("label") == "Label" else "La prédiction majoritaire est celle retenue par la forêt.")
 
 
 

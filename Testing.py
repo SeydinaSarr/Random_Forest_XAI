@@ -10,12 +10,12 @@ from sklearn.metrics import (confusion_matrix, ConfusionMatrixDisplay, roc_curve
                              det_curve, DetCurveDisplay, zero_one_loss, accuracy_score, recall_score, precision_score)
 from streamlit import session_state
 
-from styling import divider, spacing
+from styling import divider, spacing, tr
 
 # class to hold evaluation functions
 class model_evaluation_functions:
     def run_evaluations_button():
-        st.button("Run Evaluations", icon=":material/playlist_play:", on_click=model_evaluation_functions._run_evaluations)
+        st.button(tr("run_evaluations"), icon=":material/playlist_play:", on_click=model_evaluation_functions._run_evaluations)
 
     # prepares data, produces predictions, and runs all the evaluation functions below
     def _run_evaluations():
@@ -220,18 +220,18 @@ class model_evaluation_functions:
         return precision_dict
 
     def multiclass_roc_curve_settings():
-        st.session_state.pos_class_for_roc = st.selectbox("Positive Class Label", st.session_state.classes_in_testing_list,
+        st.session_state.pos_class_for_roc = st.selectbox(tr("positive_label"), st.session_state.classes_in_testing_list,
                                                           key="select_pos_for_roc")
 
-        if st.button("View ROC Curve"):
+        if st.button(tr("view_roc")):
             st.session_state.model_evaluations["multiclass_roc_curve"] = model_evaluation_functions._make_roc_curve()
             st.pyplot(st.session_state.model_evaluations["multiclass_roc_curve"])
 
     def multiclass_det_curve_settings():
-        st.session_state.pos_class_for_det = st.selectbox("Positive Class Label", st.session_state.classes_in_testing_list,
+        st.session_state.pos_class_for_det = st.selectbox(tr("positive_label"), st.session_state.classes_in_testing_list,
                                                           key="select_pos_for_det")
 
-        if st.button("View DET Curve"):
+        if st.button(tr("view_det")):
             st.session_state.model_evaluations["multiclass_det_curve"] = model_evaluation_functions._make_det_curve()
             st.pyplot(st.session_state.model_evaluations["multiclass_det_curve"])
 
@@ -242,11 +242,11 @@ with st.sidebar:
     def _modelevaluationpy_sidebar():
 
         if st.session_state.uploaded_csv is None:
-            st.write("Go to the data loading page to load your csv")
+            st.write(tr("go_load_csv"))
             return
 
         if not st.session_state.data_split:
-            st.write("Go to the data loading page to make the training and testing sets")
+            st.write(tr("go_split"))
             return
 
         if st.session_state.model_trained:
@@ -255,9 +255,9 @@ with st.sidebar:
                            icon=":material/warning:")
 
             if st.session_state.classification_type == "Binary":
-                st.session_state.eval_threshold = st.sidebar.slider("Classification Threshold (binary only)", 0.0, 1.0, 0.5, 0.05)
+                st.session_state.eval_threshold = st.sidebar.slider(tr("threshold"), 0.0, 1.0, 0.5, 0.05)
 
-                if st.button("What is this?", type="tertiary", icon=":material/help:", key="eval_threshold_help"):
+                if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="eval_threshold_help"):
                     st.session_state.help_toggle_eval_threshold = not st.session_state.help_toggle_eval_threshold
 
                 if st.session_state.help_toggle_eval_threshold:
@@ -272,10 +272,10 @@ with st.sidebar:
                             "</p>")
                 divider()
 
-            st.write("Click the button below to run evaluations")
+            st.write(tr("click_evaluations"))
             model_evaluation_functions.run_evaluations_button()
         else:
-            st.write("Go to the model training page to train the model")
+            st.write(tr("go_train"))
 
 
     _modelevaluationpy_sidebar()
@@ -284,11 +284,11 @@ with st.sidebar:
 # Main
 if st.session_state.model_evaluations is not None:
     # show predicted and true values and metrics
-    results_tab, cfm_tab, roc_tab, det_tab, shap_tab = st.tabs(["Prediction Results", "Confusion Matrix", "ROC Curve",
-                                                      "DET Curve", "SHAP Summary"])
+    results_tab, cfm_tab, roc_tab, det_tab, shap_tab = st.tabs([tr("prediction_results"), tr("confusion_matrix"), tr("roc_curve"),
+                                                      tr("det_curve"), tr("shap_summary")])
 
     with results_tab:
-        st.write("These are the probabilities of each class for each given set of features. Whichever is the highest is the one the model predicts.")
+        st.write("These are the probabilities of each class for each given set of features. The highest probability is the prediction." if tr("label") == "Label" else "Voici les probabilités de chaque classe pour les variables saisies. La plus élevée correspond à la prédiction du modèle.")
 
         # make and display dataframe for probabilities alongside features and true class
         features = st.session_state.testing_dataframe.copy()
@@ -303,7 +303,7 @@ if st.session_state.model_evaluations is not None:
         prob_view = features.join([temp_prob, pd.DataFrame({"Predicted": st.session_state.y_pred, "True": st.session_state.y_true})])
         st.dataframe(prob_view)
 
-        if st.button("What are these?", type="tertiary", icon=":material/help:", key="zarp_help"):
+        if st.button(tr("what_are_these"), type="tertiary", icon=":material/help:", key="zarp_help"):
             st.session_state.help_toggle_zarp_eval = not st.session_state.help_toggle_zarp_eval
 
         if st.session_state.help_toggle_zarp_eval:

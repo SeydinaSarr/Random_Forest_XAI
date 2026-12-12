@@ -7,7 +7,7 @@ from matplotlib.patches import ConnectionPatch
 from sklearn.ensemble import RandomForestClassifier
 from sklearn import tree
 
-from styling import divider, spacing
+from styling import divider, spacing, tr
 
 # tree visualisation
 class tree_visualisation:
@@ -18,7 +18,7 @@ class tree_visualisation:
         # st.button("Toggle Tree Visualisation", on_click=toggle_tree)
         
         if st.session_state.model_trained and not st.session_state.tree_visualisation:
-            st.header("Model estimator view")
+            st.header(tr("model_estimator"))
             st.caption("This shows each decision tree inside of the forest. Each square contains either a question or the prediction. The data is passed through the tree, left for a true condition and right for a false; the prediction square that the data reaches is given to the forest towards the final prediction.")
             for dt in st.session_state.clf.estimators_:
                 tree.plot_tree(dt)
@@ -36,31 +36,31 @@ class tree_visualisation:
 
     def toggle_button():
         """The streamlit button to toggle visualisation"""
-        if st.button("Toggle Estimator View"):
+        if st.button(tr("toggle_estimator")):
             st.session_state.tree_visualisation = not st.session_state.tree_visualisation
 
 # class to hold parameter controls + help buttons
 class clf_parameters:
     def n_estimators():
-        st.session_state.n_estimators = st.slider("Number of trees", min_value=1, max_value=100, value=1)
+        st.session_state.n_estimators = st.slider(tr("number_trees"), min_value=1, max_value=100, value=1)
 
     def max_depth():
-        st.session_state.max_depth = st.slider("Max branches", min_value=1, max_value= 5, value=1)
+        st.session_state.max_depth = st.slider(tr("max_branches"), min_value=1, max_value= 5, value=1)
 
     def max_features():
-        st.session_state.max_features = st.slider("Max features in split", min_value = 1, max_value = len(st.session_state.dataframe.columns) - 1, value=1)
+        st.session_state.max_features = st.slider(tr("max_features_split"), min_value = 1, max_value = len(st.session_state.dataframe.columns) - 1, value=1)
 
     def max_leaf_nodes():
-        cap_leaf_nodes = st.toggle("Cap leaf nodes")
+        cap_leaf_nodes = st.toggle(tr("cap_leaf_nodes"))
 
         if cap_leaf_nodes:
-            st.session_state.max_leaf_nodes = st.slider("Max leaf nodes", min_value=2, max_value=10, value=10)
+            st.session_state.max_leaf_nodes = st.slider(tr("max_leaf_nodes"), min_value=2, max_value=10, value=10)
         else:
             st.session_state.max_leaf_nodes = None
 
     # parameter help toggles (shows literal explanations of things)
     def n_estimators_help():
-        if st.button("What is this?", type="tertiary", icon=":material/help:", key="estimator_help"):
+        if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="estimator_help"):
             st.session_state.help_toggle_estimators = not st.session_state.help_toggle_estimators
 
         if st.session_state.help_toggle_estimators:
@@ -72,7 +72,7 @@ class clf_parameters:
         divider()
 
     def max_depth_help():
-        if st.button("What is this?", type="tertiary", icon=":material/help:", key="max_depth_help"):
+        if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="max_depth_help"):
             st.session_state.help_toggle_max_depth = not st.session_state.help_toggle_max_depth
 
         if st.session_state.help_toggle_max_depth:
@@ -83,7 +83,7 @@ class clf_parameters:
         divider()
 
     def max_features_help():
-        if st.button("What is this?", type="tertiary", icon=":material/help:", key="max_features_help"):
+        if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="max_features_help"):
             st.session_state.help_toggle_max_features = not st.session_state.help_toggle_max_features
 
         if st.session_state.help_toggle_max_features:
@@ -93,7 +93,7 @@ class clf_parameters:
         divider()
 
     def max_leaf_nodes_help():
-        if st.button("What is this?", type="tertiary", icon=":material/help:", key="max_leaf_nodes_help"):
+        if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="max_leaf_nodes_help"):
             st.session_state.help_toggle_max_leaf_nodes = not st.session_state.help_toggle_max_leaf_nodes
 
         if st.session_state.help_toggle_max_leaf_nodes:
@@ -171,16 +171,16 @@ with st.sidebar:
         # sidebar function
     def _modeltrainingpy_sidebar():
         if st.session_state.uploaded_csv is None:
-            st.write("Go to the data loading page to load your csv")
+            st.write(tr("go_load_csv"))
             return
 
         if not st.session_state.data_split:
-            st.write("Go to the data loading page to make the training and testing sets")
+            st.write(tr("go_split"))
             return
         else:
             columns_list = list(st.session_state.dataframe.columns)
 
-            st.session_state.label_column = st.selectbox("Select label column: ", columns_list)
+            st.session_state.label_column = st.selectbox(tr("select_label"), columns_list)
 
             # get label column
             col_index = list(st.session_state.dataframe).index(st.session_state.label_column)
@@ -226,7 +226,7 @@ with st.sidebar:
                 st.session_state.classification_type = "Binary"
             else:
                 st.session_state.classification_type = "Multi-class"
-            st.write(f"Classification type: {st.session_state.classification_type} ({training_class_count} in training, " +
+            st.write(f"{tr('classification_type')}: {st.session_state.classification_type} ({training_class_count} in training, " +
                      f"{total_class_count} unique classes detected overall)")
             spacing()
 
@@ -244,17 +244,17 @@ with st.sidebar:
             clf_parameters.max_features_help()
 
 
-            st.button("Train model", on_click=train_model, icon=":material/playlist_play:")
+            st.button(tr("train_model"), on_click=train_model, icon=":material/playlist_play:")
 
             if st.session_state.model_trained:
                 st.html("<p style='font-size: 0.9em'>" +
-                    "Model has been trained." +
+                    tr("model_trained") +
                     "</p>")
 
             tree_visualisation.toggle_button()
     _modeltrainingpy_sidebar()
 
-    st.write("Once you have trained your model you can continue to the testing tab.")
+    st.write(tr("continue_testing"))
 
 # Main body
 tree_visualisation.view()

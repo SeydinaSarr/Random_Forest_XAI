@@ -5,6 +5,7 @@
 # https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html#sklearn.ensemble.RandomForestClassifier
 import sklearn
 import streamlit as st
+from styling import tr
 
 if "initialised" not in st.session_state:
     st.session_state.model_trained = False
@@ -32,14 +33,26 @@ if "initialised" not in st.session_state:
     st.session_state.split_percent = 80
     st.session_state.split_seed = 0
 
+if "language" not in st.session_state:
+    st.session_state.language = "en"
+
+with st.sidebar:
+    language_option = st.selectbox(
+        tr("language"),
+        [tr("english"), tr("french")],
+        index=0 if st.session_state.language == "en" else 1,
+        key="language_selector",
+    )
+    st.session_state.language = "en" if language_option in ("English", "Anglais") else "fr"
+
 pg = st.navigation(
     [
-        st.Page("Homepage.py"), 
-        st.Page("Data_Loading.py"), 
-        st.Page("Training.py"),
-        st.Page("Testing.py"), 
-        st.Page("Prediction.py"), 
-        st.Page("How_it_works.py")
+        st.Page("Homepage.py", title=tr("homepage")),
+        st.Page("Data_Loading.py", title=tr("data_loading")),
+        st.Page("Training.py", title=tr("training")),
+        st.Page("Testing.py", title=tr("testing")),
+        st.Page("Prediction.py", title=tr("prediction")),
+        st.Page("How_it_works.py", title=tr("how_works")),
     ],
     position="top"
     )

@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 import random
 from sklearn import tree
 
-from styling import divider, spacing
+from styling import divider, spacing, tr
 
 # this is used to get and display all the trees and votes
 @dataclass
@@ -90,7 +90,7 @@ class random_features():
         for feature in st.session_state.clf.feature_names_in_:
             st.session_state.feature_to_generate = feature
 
-            if st.session_state.feature_type[feature] == "Number":
+            if st.session_state.feature_type[feature] in ("Number", "Nombre"):
                 # get min and max values
                 X = pd.concat([st.session_state.training_intermediate, st.session_state.testing_intermediate]).reset_index()
 
@@ -195,11 +195,11 @@ with st.sidebar:
     def _modeltryout_sidebar():
 
         if st.session_state.uploaded_csv is None:
-            st.write("Go to the data loading page to load your csv")
+            st.write(tr("go_load_csv"))
             return
 
         if not st.session_state.data_split:
-            st.write("Go to the data loading page to make the training and testing sets")
+            st.write(tr("go_split"))
             return
 
         if st.session_state.model_trained:
@@ -214,24 +214,27 @@ with st.sidebar:
                     st.session_state.features_in[feature] = 0.00
                     st.session_state.feature_type[feature] = "Number"
 
-            st.write("Feature types")
+            st.write(tr("feature_types"))
             for feature in st.session_state.features_in:
-                st.session_state.feature_type[feature] = st.selectbox(f"{feature} data type", ["Number", "Label"])
+                st.session_state.feature_type[feature] = st.selectbox(
+                    f"{feature} data type",
+                    [tr("number"), tr("label")],
+                )
                 divider(0.5)
             spacing()
 
-            show_random_input = st.toggle("Generate random features")
+            show_random_input = st.toggle(tr("generate_features"))
 
             if show_random_input:
                 # this button will generate features within a range based on the min and max values for each column
-                st.button("Generate features", on_click = random_features.generate_random_features)
+                st.button(tr("generate_button"), on_click = random_features.generate_random_features)
             else:
                 spacing(0.5)
-                st.write("Enter features")
+                st.write(tr("enter_features"))
 
                 # get features from user (this resets randomly generated features)
                 for feature in st.session_state.features_in:
-                    if st.session_state.feature_type[feature] == "Number":
+                    if st.session_state.feature_type[feature] in ("Number", tr("number")):
                         st.session_state.features_in[feature] = st.number_input(feature, step=0.01)
 
                     else:
@@ -240,31 +243,31 @@ with st.sidebar:
                         st.session_state.features_in[feature] = st.selectbox(feature, list(st.session_state.dataframe.iloc[:, col_index].unique()))
                     divider(0.5)
 
-            if st.button("Submit"):
+            if st.button(tr("submit")):
                 st.session_state.current_tree = 0
                 st.session_state.thought_process = ModelThoughtProcess()
         else:
-            st.write("Go to the model training page to train the model")
+            st.write(tr("go_train"))
     _modeltryout_sidebar()
 
 # main
 if st.session_state.features_in is not None:
-    st.header("Feature Preview")
+    st.header(tr("feature_preview"))
     st.dataframe(pd.DataFrame(st.session_state.features_in, [0]))
 
 if st.session_state.thought_process is not None:
     paths, votes = tryout_walkthrough.get_steps()
 
-    votes_tab, paths_tab = st.tabs(["Vote Summary", "Path View"])
+    votes_tab, paths_tab = st.tabs([tr("vote_summary"), tr("path_view")])
     with votes_tab:
         # show vote summary
-        st.header("Vote Summary")
-        st.subheader("All Votes")
+        st.header(tr("vote_summary"))
+        st.subheader(tr("all_votes"))
 
         st.dataframe(pd.Series(votes, index=[f"Tree {x}" for x in range(len(st.session_state.clf.estimators_))]))
 
         # show votes per class
-        st.subheader("Votes Per Class")
+        st.subheader(tr("votes_per_class"))
         votes_per_list = []
 
         for c in st.session_state.clf.classes_:
@@ -280,13 +283,13 @@ if st.session_state.thought_process is not None:
 
         # show predicted class
         predicted = list(st.session_state.clf.classes_)[votes_per_list.index(max(votes_per_list))]
-        st.write(f"Predicted class overall is: {predicted}")
+        st.write(("Predicted class overall is:" if tr("label") == "Label" else "Classe prédite au global :") + f" {predicted}")
 
     with paths_tab:
         # let user select the tree they want to view (displayed as table)
-        path_to_view = st.selectbox("Path to view", [x for x in range(len(st.session_state.clf.estimators_))])
+        path_to_view = st.selectbox(tr("path_to_view"), [x for x in range(len(st.session_state.clf.estimators_))])
 
-        if st.button("View path"):
+        if st.button(tr("view_path")):
             node_list = list(paths[path_to_view].keys())
             feature_value_list = list()
             comparison_list = list()
@@ -307,10 +310,10 @@ if st.session_state.thought_process is not None:
                     else:
                         result_list.append("False")
 
-            st.subheader(f"Tree {st.session_state.current_tree + 1}")
+            st.subheader(("Tree " if tr("label") == "Label" else "Arbre ") + str(st.session_state.current_tree + 1))
 
             # snagged from how_it_works, shows tree
-            st.caption("Cards without a comparison are at the end of a question chain.")
+            st.caption("Cards without a comparison are at the end of a question chain." if tr("label") == "Label" else "Les cartes sans comparaison se trouvent à la fin d'une chaîne de questions.")
             dt = st.session_state.clf.estimators_[path_to_view]
             tree.plot_tree(dt)
 
@@ -330,4 +333,4 @@ if st.session_state.thought_process is not None:
 
             st.dataframe(path_view)
 
-            st.write("Predicted class in this tree is:", votes[path_to_view])
+            st.write(("Predicted class in this tree is:" if tr("label") == "Label" else "Classe prédite par cet arbre :"), votes[path_to_view])

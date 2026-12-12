@@ -8,35 +8,38 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import label_binarize
 from sklearn.preprocessing import StandardScaler
 
-from styling import divider, spacing
+from styling import divider, spacing, tr
 
 def data_view():
     """Displays loaded dataframe"""
     if st.session_state.uploaded_csv is not None:
-        st.write("Original Dataset")
+        st.write(tr("original_dataset"))
         st.dataframe(st.session_state.dataframe)
 
 def preprocessed_view():
     """Displays the preprocessed form of the dataframe"""
     if st.session_state.preprocessing_intermediate is not None:
-        st.write("Preprocessed Dataset")
+        st.write(tr("preprocessed_dataset"))
         st.dataframe(st.session_state.preprocessing_intermediate)
 
 def split_view():
     """Displays the split forms of the dataframe"""
     if st.session_state.data_split:
-        st.write("Training Dataset")
+        st.write(tr("training_dataset"))
         st.dataframe(st.session_state.training_intermediate)
-        st.write("Testing Dataset")
+        st.write(tr("testing_dataset"))
         st.dataframe(st.session_state.testing_intermediate)
 
 # class for holding dataset submission fields
 class dataset_submission:
     def scikit_dataset_selection():
-        st.session_state.predefined_dataset = st.selectbox("Predefined datasets", ["~ Select a dataset ~", "Iris", "Wine"])
+        st.session_state.predefined_dataset = st.selectbox(
+            tr("predefined_datasets"),
+            [tr("select_dataset"), "Iris", "Wine"],
+        )
 
         # when this button is pressed, load the selected dataset into dataframe
-        if st.button("Load Dataset"):
+        if st.button(tr("load_dataset")):
             if st.session_state.predefined_dataset == "Iris":
                 st.session_state.data_split = False
                 st.session_state.uploaded_csv = load_iris(as_frame=True).frame
@@ -64,14 +67,14 @@ class dataset_submission:
                 # reset things
                 dataset_submission._reset_all()
             else:
-                st.error("Please select a dataset.", icon=":material/error:")
+                st.error(tr("select_dataset_error"), icon=":material/error:")
 
     def upload_data_button():
         """Button to upload data, automatically loads the data into csv.
         Stores the file into state.uploaded_csv which isnt needed...
         actual data is in .dataframe"""
         # Data related functions
-        uploaded = st.file_uploader("Upload CSV Here", type=["csv"])
+        uploaded = st.file_uploader(tr("upload_csv"), type=["csv"])
 
         if uploaded is not None:
             # reset everything whenever something new is loaded
@@ -144,9 +147,9 @@ class dataset_splitting:
     def data_split_options():
         """Get the percentage of data that'll be used for training and
         a seed value for randomly picking"""
-        st.write("Splitting Options")
+        st.write(tr("splitting_options"))
         dataset_splitting._split_data()
-        st.session_state.split_percent = st.slider("Percentage in training set", min_value=1, max_value=99, value=70)
+        st.session_state.split_percent = st.slider(tr("training_percentage"), min_value=1, max_value=99, value=70)
         dataset_splitting._training_percentage_help()
 
         #show_seed_option = st.toggle("Use random sampling", value=False)
@@ -164,7 +167,7 @@ class dataset_splitting:
         #st.button("Split Data", icon=":material/call_split:", on_click=dataset_splitting._split_data)
 
     def _training_percentage_help():
-        if st.button("What is this?", type="tertiary", icon=":material/help:", key="training_percentage_help"):
+        if st.button(tr("what_is_this"), type="tertiary", icon=":material/help:", key="training_percentage_help"):
             st.session_state.help_toggle_training_percentage = not st.session_state.help_toggle_training_percentage
 
         if st.session_state.help_toggle_training_percentage:
@@ -260,9 +263,9 @@ class dataset_preprocessing:
 
 # Sidebar
 with st.sidebar:
-    st.write("Dataset Selection")
+    st.write(tr("dataset_selection"))
 
-    show_predefined_datasets = st.toggle("Use a predefined dataset", value=False)
+    show_predefined_datasets = st.toggle(tr("predefined"), value=False)
 
     if show_predefined_datasets:
         dataset_submission.scikit_dataset_selection()
@@ -277,10 +280,10 @@ with st.sidebar:
         dataset_splitting.data_split_options()
         #spacing()
         #dataset_splitting.data_split_button()
-        st.session_state.use_stratified_splitting = st.toggle("Stratified Splitting", on_change=dataset_splitting._split_data, value=False)
-        st.caption("This maintains an equal number of label classes in the training and testing split.")
+        st.session_state.use_stratified_splitting = st.toggle(tr("stratified"), on_change=dataset_splitting._split_data, value=False)
+        st.caption(tr("stratified_caption"))
 
-    st.write("Once your data is loaded and split continue to the training tab.")
+    st.write(tr("continue_training"))
 
 # Main body
 data_view()
