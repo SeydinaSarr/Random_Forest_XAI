@@ -1,0 +1,5 @@
+scikit-learn
+pandas
+shap==0.50.0
+streamlit
+matplotlib
